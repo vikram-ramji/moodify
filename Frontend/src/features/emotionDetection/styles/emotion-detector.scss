@@ -1,0 +1,276 @@
+$accent: #dd820b;
+$accent-glow: rgba(221, 130, 11, 0.35);
+$bg: #111;
+$surface: #1a1a1a;
+$border: #2a2a2a;
+$text-muted: #666;
+
+// emotion colour map
+$emotions: (
+  "happy": #22c55e,
+  "sad": #60a5fa,
+  "surprised": #a78bfa,
+  "neutral": #94a3b8,
+  "no face detected": #ef4444,
+);
+
+.detector {
+  min-height: calc(100vh - 80px); // leave room for the player bar
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding: 2rem 1rem 1rem;
+
+  // ── Header ──────────────────────────────────────────────────────────────
+  &__header {
+    text-align: center;
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: whitesmoke;
+
+      span {
+        color: $accent;
+      }
+    }
+
+    p {
+      margin-top: 0.4rem;
+      font-size: 0.875rem;
+      color: $text-muted;
+    }
+  }
+
+  // ── Camera card ─────────────────────────────────────────────────────────
+  &__camera-card {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+  }
+
+  // Corner decorations
+  &__corner {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-color: $accent;
+    border-style: solid;
+    z-index: 2;
+    transition: opacity 0.3s ease;
+
+    &--tl {
+      top: -2px;
+      left: -2px;
+      border-width: 2px 0 0 2px;
+      border-radius: 4px 0 0 0;
+    }
+    &--tr {
+      top: -2px;
+      right: -2px;
+      border-width: 2px 2px 0 0;
+      border-radius: 0 4px 0 0;
+    }
+    &--bl {
+      bottom: -2px;
+      left: -2px;
+      border-width: 0 0 2px 2px;
+      border-radius: 0 0 0 4px;
+    }
+    &--br {
+      bottom: -2px;
+      right: -2px;
+      border-width: 0 2px 2px 0;
+      border-radius: 0 0 4px 0;
+    }
+  }
+
+  &__video {
+    width: 100%;
+    display: block;
+    border-radius: 10px;
+    background: $surface;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+  }
+
+  // Overlay badge (emotion label on video)
+  &__emotion-overlay {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(6px);
+    border: 1px solid $border;
+    border-radius: 999px;
+    padding: 0.3rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: whitesmoke;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: color 0.3s ease;
+
+    &__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: $accent;
+      flex-shrink: 0;
+    }
+  }
+
+  // ── Emotion display ──────────────────────────────────────────────────────
+  &__emotion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 90px;
+  }
+
+  &__emoji {
+    font-size: 3.25rem;
+    line-height: 1;
+    filter: drop-shadow(0 0 14px $accent-glow);
+    animation: pop 0.3s ease;
+  }
+
+  &__label {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: whitesmoke;
+    text-transform: capitalize;
+    transition: color 0.3s ease;
+  }
+
+  // Dynamic emotion colours applied via inline style on the label
+  &__status {
+    font-size: 0.75rem;
+    color: $text-muted;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    &::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: $text-muted;
+    }
+
+    &--ready {
+      color: #22c55e;
+
+      &::before {
+        background: #22c55e;
+        box-shadow: 0 0 6px #22c55e;
+      }
+    }
+
+    &--loading {
+      &::before {
+        background: $accent;
+        box-shadow: 0 0 6px $accent-glow;
+        animation: pulse 1s ease infinite;
+      }
+    }
+  }
+
+  // ── Detect button ────────────────────────────────────────────────────────
+  &__btn {
+    position: relative;
+    overflow: hidden;
+    background: $accent;
+    color: #111;
+    border: none;
+    border-radius: 999px;
+    padding: 0.75rem 2.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 20px $accent-glow;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      background 0.15s ease,
+      opacity 0.15s ease;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.15);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 28px rgba(221, 130, 11, 0.55);
+
+      &::after {
+        opacity: 1;
+      }
+    }
+
+    &:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// ── Keyframes ──────────────────────────────────────────────────────────────
+
+@keyframes scan {
+  0% {
+    top: 0;
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  100% {
+    top: calc(100% - 2px);
+    opacity: 0.9;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
